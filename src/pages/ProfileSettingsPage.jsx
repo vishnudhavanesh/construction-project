@@ -87,10 +87,10 @@ export function ProfileSettingsPage() {
 
       <div className="grid gap-6 lg:grid-cols-2">
         {/* Account Profile Form */}
-        <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs">
+        <section className="solutionx-card p-6">
           <div className="mb-5 flex items-center justify-between">
             <div className="flex items-center gap-3">
-              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#172B4D]/10 text-[#172B4D]">
+              <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-[#172B4D]/10 text-[#172B4D]">
                 <UserCheck className="h-5 w-5" />
               </div>
               <div>
@@ -98,7 +98,7 @@ export function ProfileSettingsPage() {
                 <p className="text-xs text-slate-500">Update your name and contact details</p>
               </div>
             </div>
-            <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 px-3 py-1 text-xs font-semibold capitalize text-amber-800 border border-amber-200">
+            <span className="inline-flex items-center gap-1 rounded-full border border-amber-200 bg-amber-50 px-3 py-1 text-xs font-semibold capitalize text-amber-800">
               <Shield className="h-3 w-3" />
               {profile?.role}
             </span>
@@ -116,7 +116,7 @@ export function ProfileSettingsPage() {
 
           <form onSubmit={profileForm.handleSubmit(onSaveProfile)} className="space-y-4">
             <div>
-              <label className="mb-1.5 block text-sm font-medium text-slate-700">Email</label>
+              <label className="mb-1.5 block text-xs font-semibold text-slate-700">Email</label>
               <input
                 type="email"
                 value={profile?.email || ''}
@@ -126,13 +126,13 @@ export function ProfileSettingsPage() {
             </div>
 
             <div>
-              <label className="mb-1.5 block text-sm font-medium text-slate-700">
+              <label className="mb-1.5 block text-xs font-semibold text-slate-700">
                 Full Name
               </label>
               <input
                 type="text"
                 {...profileForm.register('full_name')}
-                className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm outline-none focus:border-[#172B4D] focus:ring-2 focus:ring-[#172B4D]/15"
+                className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm outline-none focus:border-[#172B4D] focus:ring-2 focus:ring-[#172B4D]/10"
               />
               {profileForm.formState.errors.full_name && (
                 <p className="mt-1 text-xs text-rose-600">
@@ -142,26 +142,26 @@ export function ProfileSettingsPage() {
             </div>
 
             <div>
-              <label className="mb-1.5 block text-sm font-medium text-slate-700">
+              <label className="mb-1.5 block text-xs font-semibold text-slate-700">
                 Phone Number
               </label>
               <input
                 type="tel"
                 placeholder="+91 98765 43210"
                 {...profileForm.register('phone')}
-                className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm outline-none focus:border-[#172B4D] focus:ring-2 focus:ring-[#172B4D]/15"
+                className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm outline-none focus:border-[#172B4D] focus:ring-2 focus:ring-[#172B4D]/10"
               />
             </div>
 
             {profile?.role === 'admin' && (
               <div>
-                <label className="mb-1.5 block text-sm font-medium text-slate-700">
+                <label className="mb-1.5 block text-xs font-semibold text-slate-700">
                   Company Name
                 </label>
                 <input
                   type="text"
                   {...profileForm.register('company_name')}
-                  className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm outline-none focus:border-[#172B4D] focus:ring-2 focus:ring-[#172B4D]/15"
+                  className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm outline-none focus:border-[#172B4D] focus:ring-2 focus:ring-[#172B4D]/10"
                 />
               </div>
             )}
@@ -169,7 +169,7 @@ export function ProfileSettingsPage() {
             <button
               type="submit"
               disabled={profileForm.formState.isSubmitting}
-              className="rounded-xl bg-[#172B4D] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[#223C69] disabled:opacity-60"
+              className="rounded-full bg-[#172B4D] px-6 py-2.5 text-sm font-semibold text-white shadow-xs transition hover:bg-[#0B1324] disabled:opacity-60"
             >
               {profileForm.formState.isSubmitting ? 'Saving...' : 'Save Changes'}
             </button>
@@ -177,9 +177,9 @@ export function ProfileSettingsPage() {
         </section>
 
         {/* Change Password Form */}
-        <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs">
+        <section className="solutionx-card p-6">
           <div className="mb-5 flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#F59E0B]/15 text-[#D97706]">
+            <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-[#F59E0B]/15 text-[#D97706]">
               <KeyRound className="h-5 w-5" />
             </div>
             <div>
@@ -200,14 +200,14 @@ export function ProfileSettingsPage() {
 
           <form onSubmit={passwordForm.handleSubmit(onChangePassword)} className="space-y-4">
             <div>
-              <label className="mb-1.5 block text-sm font-medium text-slate-700">
+              <label className="mb-1.5 block text-xs font-semibold text-slate-700">
                 New Password
               </label>
               <input
                 type="password"
                 placeholder="Enter new password"
                 {...passwordForm.register('password')}
-                className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm outline-none focus:border-[#172B4D] focus:ring-2 focus:ring-[#172B4D]/15"
+                className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm outline-none focus:border-[#172B4D] focus:ring-2 focus:ring-[#172B4D]/10"
               />
               {passwordForm.formState.errors.password && (
                 <p className="mt-1 text-xs text-rose-600">
@@ -217,14 +217,14 @@ export function ProfileSettingsPage() {
             </div>
 
             <div>
-              <label className="mb-1.5 block text-sm font-medium text-slate-700">
+              <label className="mb-1.5 block text-xs font-semibold text-slate-700">
                 Confirm New Password
               </label>
               <input
                 type="password"
                 placeholder="Re-enter new password"
                 {...passwordForm.register('confirmPassword')}
-                className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm outline-none focus:border-[#172B4D] focus:ring-2 focus:ring-[#172B4D]/15"
+                className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm outline-none focus:border-[#172B4D] focus:ring-2 focus:ring-[#172B4D]/10"
               />
               {passwordForm.formState.errors.confirmPassword && (
                 <p className="mt-1 text-xs text-rose-600">
@@ -236,7 +236,7 @@ export function ProfileSettingsPage() {
             <button
               type="submit"
               disabled={passwordForm.formState.isSubmitting}
-              className="rounded-xl bg-[#F59E0B] px-5 py-2.5 text-sm font-semibold text-[#172B4D] transition hover:bg-[#D97706] disabled:opacity-60"
+              className="rounded-full bg-[#F59E0B] px-6 py-2.5 text-sm font-semibold text-[#172B4D] shadow-xs transition hover:bg-[#D97706] disabled:opacity-60"
             >
               {passwordForm.formState.isSubmitting ? 'Updating...' : 'Update Password'}
             </button>

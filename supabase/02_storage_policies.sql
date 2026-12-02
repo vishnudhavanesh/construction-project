@@ -49,6 +49,8 @@ begin
 end;
 $$;
 
+grant execute on function public.can_access_storage_photo(text) to authenticated;
+
 -- Storage RLS Policies on storage.objects
 drop policy if exists "Authorized users can view construction photos" on storage.objects;
 create policy "Authorized users can view construction photos"

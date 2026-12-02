@@ -16,9 +16,9 @@ import { ClientTimelinePage } from './pages/client/ClientTimelinePage'
 import { ClientPhotosPage } from './pages/client/ClientPhotosPage'
 
 function RootRedirect() {
-  const { isAuthenticated, profile, loading } = useAuth()
+  const { isAuthenticated, profile, loading, profileLoading } = useAuth()
 
-  if (loading) {
+  if (loading || (isAuthenticated && profileLoading && !profile)) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-[#F5F7FA]">
         <LoadingScreen />

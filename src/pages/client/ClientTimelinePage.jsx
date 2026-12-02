@@ -57,20 +57,21 @@ export function ClientTimelinePage() {
       ) : (
         <>
           {/* Summary + Stage Filter */}
-          <div className="flex flex-col gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-xs sm:flex-row sm:items-center sm:justify-between">
-            <div className="flex flex-wrap items-center gap-4 text-sm">
-              <span className="inline-flex items-center gap-1.5 font-semibold text-[#172B4D]">
-                <CheckCircle2 className="h-4 w-4 text-emerald-600" />
+          <div className="solutionx-card flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex flex-wrap items-center gap-3 text-sm">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700">
+                <CheckCircle2 className="h-3.5 w-3.5" />
                 {updates.filter((u) => u.status === 'completed').length} Completed Milestones
               </span>
-              <span className="text-slate-400">|</span>
-              <span className="text-slate-600">{updates.length} Total Log Entries</span>
+              <span className="text-xs font-medium text-slate-500">
+                {updates.length} Total Log Entries
+              </span>
             </div>
 
             <select
               value={stageFilter}
               onChange={(e) => setStageFilter(e.target.value)}
-              className="rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm outline-none focus:border-[#172B4D]"
+              className="rounded-full border border-slate-200 bg-[#F5F7FA] px-4 py-2 text-sm font-medium text-[#172B4D] outline-none focus:border-[#172B4D]"
             >
               <option value="all">All Construction Stages</option>
               {CONSTRUCTION_STAGES.map((stage) => (
@@ -88,7 +89,7 @@ export function ClientTimelinePage() {
               description="Updates posted by Sugam Construction engineers will show up here chronologically."
             />
           ) : (
-            <div className="relative pl-6 sm:pl-8 space-y-6">
+            <div className="relative space-y-6 pl-6 sm:pl-8">
               {/* Vertical Timeline Rail */}
               <div className="absolute left-2.5 top-2 bottom-2 w-0.5 bg-slate-200 sm:left-3.5" />
 
@@ -98,7 +99,7 @@ export function ClientTimelinePage() {
                 return (
                   <div key={upd.id} className="relative">
                     <span
-                      className={`absolute -left-[22px] top-6 h-4 w-4 rounded-full border-2 border-white shadow-xs sm:-left-[26px] ${
+                      className={`absolute -left-[22px] top-6 h-4 w-4 rounded-full border-2 border-white shadow-sm sm:-left-[26px] ${
                         upd.status === 'completed'
                           ? 'bg-emerald-500'
                           : upd.status === 'delayed'
@@ -107,14 +108,14 @@ export function ClientTimelinePage() {
                       }`}
                     />
 
-                    <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
+                    <div className="solutionx-card p-5 transition hover:shadow-md">
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <div className="flex flex-wrap items-center gap-2">
-                          <span className="rounded-lg bg-[#172B4D] px-2.5 py-0.5 text-xs font-semibold text-white">
+                          <span className="rounded-full bg-[#172B4D] px-3 py-0.5 text-xs font-semibold text-white">
                             {upd.stage_name}
                           </span>
                           <StatusBadge status={upd.status} />
-                          <span className="text-xs font-semibold text-[#D97706]">
+                          <span className="tabular-nums text-xs font-semibold text-[#D97706]">
                             {upd.progress_percentage}% Complete
                           </span>
                         </div>
@@ -133,7 +134,7 @@ export function ClientTimelinePage() {
                       )}
 
                       {upd.inspector_notes && (
-                        <div className="mt-3 flex items-start gap-2 rounded-xl border border-amber-100 bg-amber-50/70 px-3.5 py-2.5 text-xs text-amber-900">
+                        <div className="mt-3 flex items-start gap-2 rounded-2xl border border-amber-100 bg-amber-50/70 px-3.5 py-2.5 text-xs text-amber-900">
                           <FileText className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#D97706]" />
                           <div>
                             <span className="font-semibold">Engineer Note: </span>

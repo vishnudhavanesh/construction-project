@@ -49,7 +49,7 @@ export function ClientDashboard() {
             <select
               value={activePropertyId}
               onChange={(e) => setActivePropertyId(e.target.value)}
-              className="rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm font-medium text-[#172B4D]"
+              className="rounded-full border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-[#172B4D] shadow-2xs outline-none"
             >
               {properties.map((p) => (
                 <option key={p.id} value={p.id}>
@@ -71,13 +71,16 @@ export function ClientDashboard() {
         />
       ) : (
         <>
-          {/* Hero Summary Card */}
-          <section className="rounded-2xl bg-gradient-to-br from-[#172B4D] to-[#223C69] p-6 text-white shadow-md sm:p-8">
-            <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-center">
+          {/* Solutionx-inspired Dark Showcase Hero + Embedded White Stage Pipeline Card */}
+          <section className="solutionx-showcase-bg relative overflow-hidden rounded-3xl p-6 text-white shadow-lg sm:p-8">
+            <div className="pointer-events-none absolute -right-12 -top-12 h-48 w-48 rounded-full bg-white/[0.04]" />
+            <div className="pointer-events-none absolute bottom-6 left-10 h-32 w-32 rounded-full bg-white/[0.03]" />
+
+            <div className="relative z-10 flex flex-col justify-between gap-6 lg:flex-row lg:items-center">
               <div className="space-y-2">
                 <div className="flex flex-wrap items-center gap-2.5">
                   {activeProperty.property_code && (
-                    <span className="rounded-md bg-white/15 px-2.5 py-0.5 text-xs font-semibold text-[#F59E0B]">
+                    <span className="rounded-full bg-white/15 px-3 py-0.5 text-xs font-semibold text-[#F59E0B] backdrop-blur-xs">
                       {activeProperty.property_code}
                     </span>
                   )}
@@ -93,18 +96,18 @@ export function ClientDashboard() {
                 </p>
               </div>
 
-              <div className="flex items-center gap-6 rounded-2xl bg-white/10 px-6 py-4 backdrop-blur-xs">
+              <div className="flex items-center gap-6 rounded-2xl border border-white/15 bg-white/10 px-6 py-4 backdrop-blur-md">
                 <div>
-                  <span className="text-xs uppercase tracking-wider text-slate-300">
+                  <span className="text-[11px] font-medium uppercase tracking-wider text-slate-300">
                     Completion
                   </span>
-                  <p className="text-3xl font-bold text-[#F59E0B]">
+                  <p className="tabular-nums text-3xl font-bold text-[#F59E0B]">
                     {activeProperty.overall_progress}%
                   </p>
                 </div>
                 <div className="h-10 w-px bg-white/20" />
                 <div>
-                  <span className="text-xs uppercase tracking-wider text-slate-300">
+                  <span className="text-[11px] font-medium uppercase tracking-wider text-slate-300">
                     Target Handover
                   </span>
                   <p className="mt-0.5 text-sm font-semibold text-white">
@@ -114,7 +117,7 @@ export function ClientDashboard() {
               </div>
             </div>
 
-            <div className="mt-6 rounded-xl bg-white p-5 text-slate-800">
+            <div className="relative z-10 mt-6 rounded-2xl bg-white p-5 text-slate-800 shadow-xl">
               <div className="mb-4">
                 <ProgressBar
                   value={activeProperty.overall_progress}
@@ -132,15 +135,15 @@ export function ClientDashboard() {
           {/* Timeline + Recent Photos Grid */}
           <div className="grid gap-6 lg:grid-cols-12">
             {/* Recent Updates */}
-            <section className="lg:col-span-7 rounded-2xl border border-slate-200 bg-white p-6 shadow-xs">
-              <div className="mb-4 flex items-center justify-between">
+            <section className="solutionx-card lg:col-span-7 p-6">
+              <div className="mb-5 flex items-center justify-between">
                 <div>
                   <h3 className="text-base font-bold text-[#172B4D]">Recent Timeline Updates</h3>
                   <p className="text-xs text-slate-500">Latest site activity and milestones</p>
                 </div>
                 <Link
                   to="/client/timeline"
-                  className="inline-flex items-center gap-1 text-xs font-semibold text-[#172B4D] hover:text-[#D97706]"
+                  className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-3 py-1.5 text-xs font-semibold text-[#172B4D] transition hover:bg-slate-200"
                 >
                   Full Timeline <ArrowRight className="h-3.5 w-3.5" />
                 </Link>
@@ -153,14 +156,14 @@ export function ClientDashboard() {
                   description="Site engineers will post stage updates here as work progresses."
                 />
               ) : (
-                <div className="space-y-4">
+                <div className="space-y-3.5">
                   {updates.slice(0, 4).map((upd) => (
                     <div
                       key={upd.id}
-                      className="rounded-xl border border-slate-100 bg-[#F5F7FA]/70 p-4"
+                      className="rounded-2xl border border-slate-100 bg-[#F5F7FA]/75 p-4 transition hover:border-slate-200 hover:bg-white"
                     >
                       <div className="flex flex-wrap items-center justify-between gap-2">
-                        <span className="rounded-md bg-[#172B4D] px-2.5 py-0.5 text-[11px] font-semibold text-white">
+                        <span className="rounded-full bg-[#172B4D] px-3 py-0.5 text-[11px] font-semibold text-white">
                           {upd.stage_name}
                         </span>
                         <div className="flex items-center gap-2">
@@ -170,7 +173,7 @@ export function ClientDashboard() {
                           </span>
                         </div>
                       </div>
-                      <h4 className="mt-2 text-sm font-bold text-[#172B4D]">{upd.title}</h4>
+                      <h4 className="mt-2.5 text-sm font-bold text-[#172B4D]">{upd.title}</h4>
                       {upd.description && (
                         <p className="mt-1 text-xs leading-relaxed text-slate-600">
                           {upd.description}
@@ -183,15 +186,15 @@ export function ClientDashboard() {
             </section>
 
             {/* Recent Site Photos */}
-            <section className="lg:col-span-5 rounded-2xl border border-slate-200 bg-white p-6 shadow-xs">
-              <div className="mb-4 flex items-center justify-between">
+            <section className="solutionx-card lg:col-span-5 p-6">
+              <div className="mb-5 flex items-center justify-between">
                 <div>
                   <h3 className="text-base font-bold text-[#172B4D]">Recent Site Photos</h3>
                   <p className="text-xs text-slate-500">Visual verification from the site</p>
                 </div>
                 <Link
                   to="/client/photos"
-                  className="inline-flex items-center gap-1 text-xs font-semibold text-[#172B4D] hover:text-[#D97706]"
+                  className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-3 py-1.5 text-xs font-semibold text-[#172B4D] transition hover:bg-slate-200"
                 >
                   All Photos <ArrowRight className="h-3.5 w-3.5" />
                 </Link>
@@ -210,7 +213,7 @@ export function ClientDashboard() {
                       key={photo.id}
                       type="button"
                       onClick={() => setLightboxIndex(index)}
-                      className="group relative aspect-square overflow-hidden rounded-xl bg-slate-100 text-left"
+                      className="group relative aspect-square overflow-hidden rounded-2xl bg-slate-100 text-left shadow-2xs"
                     >
                       {photo.signedUrl ? (
                         <img
@@ -223,11 +226,11 @@ export function ClientDashboard() {
                           Unavailable
                         </div>
                       )}
-                      <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-slate-950/80 to-transparent p-2.5 text-white">
+                      <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-slate-950/85 to-transparent p-3 text-white">
                         <p className="truncate text-xs font-medium">
                           {photo.caption || photo.stage_name}
                         </p>
-                        <p className="flex items-center gap-1 text-[10px] text-slate-300">
+                        <p className="mt-0.5 flex items-center gap-1 text-[10px] text-slate-300">
                           <Calendar className="h-2.5 w-2.5" />
                           {formatDate(photo.taken_at || photo.created_at)}
                         </p>

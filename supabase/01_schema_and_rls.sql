@@ -264,6 +264,12 @@ create policy "Users view own profile or admin views all"
   to authenticated
   using (id = auth.uid() or public.is_admin());
 
+drop policy if exists "Users insert own client profile" on public.profiles;
+create policy "Users insert own client profile"
+  on public.profiles for insert
+  to authenticated
+  with check (id = auth.uid() and role = 'client');
+
 drop policy if exists "Users update own profile or admin updates all" on public.profiles;
 create policy "Users update own profile or admin updates all"
   on public.profiles for update
@@ -333,3 +339,44 @@ create policy "Clients view photos for their assigned property"
   on public.progress_photos for select
   to authenticated
   using (public.owns_property(property_id));
+
+-- ----------------------------------------------------------------------------
+-- 4. REQUIRED TABLE & FUNCTION GRANTS (RLS STILL ENFORCED ON EVERY ROW)
+-- ----------------------------------------------------------------------------
+
+grant usage on schema public to anon, authenticated;
+
+grant select, insert, update on public.profiles to authenticated;
+grant select, insert, update, delete on public.clients to authenticated;
+grant select, insert, update, delete on public.properties to authenticated;
+grant select, insert, update, delete on public.construction_updates to authenticated;
+grant select, insert, update, delete on public.progress_photos to authenticated;
+
+grant usage, select on all sequences in schema public to authenticated;
+grant execute on function public.is_admin() to authenticated;
+grant execute on function public.owns_property(uuid) to authenticated;
+
+-- ----------------------------------------------------------------------------
+-- 5. SAFE NON-DESTRUCTIVE BACKFILL FOR EXISTING AUTH USERS
+-- ----------------------------------------------------------------------------
+-- Creates missing 'client' profiles for users who signed up before this script
+-- was executed, and links matching pre-created client records by email.
+insert into public.profiles (id, full_name, email, phone, role)
+select
+  u.id,
+  coalesce(nullif(trim(u.raw_user_meta_data->>'full_name'), ''), split_part(u.email, '@', 1)),
+  u.email,
+  nullif(trim(u.raw_user_meta_data->>'phone'), ''),
+  'client'
+from auth.users u
+where not exists (
+  select 1 from public.profiles p where p.id = u.id
+)
+on conflict (id) do nothing;
+
+update public.clients c
+set user_id = u.id,
+    updated_at = now()
+from auth.users u
+where lower(c.email) = lower(u.email)
+  and c.user_id is null;

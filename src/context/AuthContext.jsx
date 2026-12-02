@@ -1,34 +1,103 @@
-import { createContext, useCallback, useContext, useEffect, useState } from 'react'
+import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react'
 import { isSupabaseConfigured, supabase } from '../lib/supabase'
 
 const AuthContext = createContext(null)
+
+function formatProfileError(error) {
+  if (!error) return 'Unable to load your account profile.'
+  if (error.code === '42501' || error.message?.toLowerCase().includes('permission denied')) {
+    return `Database permission denied (${error.message}). Please run the updated Supabase SQL grants in supabase/01_schema_and_rls.sql.`
+  }
+  return error.message || 'Unable to load your account profile.'
+}
 
 export function AuthProvider({ children }) {
   const [session, setSession] = useState(null)
   const [profile, setProfile] = useState(null)
   const [loading, setLoading] = useState(isSupabaseConfigured)
+  const [profileLoading, setProfileLoading] = useState(false)
   const [authError, setAuthError] = useState(null)
+  const activeFetchRef = useRef(0)
 
-  const fetchProfile = useCallback(async (userId) => {
-    if (!supabase || !userId) {
+  const fetchProfile = useCallback(async (authUser) => {
+    if (!supabase || !authUser?.id) {
       setProfile(null)
-      return null
+      setProfileLoading(false)
+      return { profile: null, error: null }
     }
 
-    const { data, error } = await supabase
-      .from('profiles')
-      .select('*')
-      .eq('id', userId)
-      .maybeSingle()
+    const fetchId = ++activeFetchRef.current
+    setProfileLoading(true)
+    setAuthError(null)
 
-    if (error) {
-      setAuthError(error.message)
+    try {
+      const { data, error } = await supabase
+        .from('profiles')
+        .select('*')
+        .eq('id', authUser.id)
+        .maybeSingle()
+
+      if (fetchId !== activeFetchRef.current) {
+        return { profile: null, error: null }
+      }
+
+      if (error) {
+        const message = formatProfileError(error)
+        setAuthError(message)
+        setProfile(null)
+        return { profile: null, error: message }
+      }
+
+      if (data) {
+        setProfile(data)
+        return { profile: data, error: null }
+      }
+
+      // If user verified email or signed up before the trigger was installed,
+      // try creating their default 'client' profile row safely (enforced by RLS).
+      const fallbackName =
+        authUser.user_metadata?.full_name?.trim() ||
+        authUser.email?.split('@')[0] ||
+        'Homeowner'
+
+      const { data: inserted, error: insertError } = await supabase
+        .from('profiles')
+        .insert({
+          id: authUser.id,
+          email: authUser.email || '',
+          full_name: fallbackName,
+          phone: authUser.user_metadata?.phone?.trim() || null,
+          role: 'client',
+        })
+        .select()
+        .single()
+
+      if (fetchId !== activeFetchRef.current) {
+        return { profile: null, error: null }
+      }
+
+      if (insertError) {
+        const message =
+          insertError.code === '42501'
+            ? `No profile record exists for ${authUser.email} and automatic creation was blocked (${insertError.message}). Please run supabase/01_schema_and_rls.sql in Supabase SQL Editor.`
+            : `Profile record not found for ${authUser.email}: ${insertError.message}`
+        setAuthError(message)
+        setProfile(null)
+        return { profile: null, error: message }
+      }
+
+      setProfile(inserted)
+      return { profile: inserted, error: null }
+    } catch (err) {
+      const message = err?.message || 'Unexpected error while loading your account profile.'
+      setAuthError(message)
       setProfile(null)
-      return null
+      return { profile: null, error: message }
+    } finally {
+      if (fetchId === activeFetchRef.current) {
+        setProfileLoading(false)
+      }
     }
-
-    setProfile(data)
-    return data
   }, [])
 
   useEffect(() => {
@@ -45,8 +114,8 @@ export function AuthProvider({ children }) {
           error,
         } = await supabase.auth.getSession()
 
-        if (error) {
-          if (isMounted) setAuthError(error.message)
+        if (error && isMounted) {
+          setAuthError(error.message)
         }
 
         if (isMounted) {
@@ -54,7 +123,7 @@ export function AuthProvider({ children }) {
         }
 
         if (initialSession?.user) {
-          await fetchProfile(initialSession.user.id)
+          await fetchProfile(initialSession.user)
         }
       } catch (err) {
         if (isMounted) setAuthError(err.message || 'Failed to initialize session.')
@@ -67,20 +136,27 @@ export function AuthProvider({ children }) {
 
     const {
       data: { subscription },
-    } = supabase.auth.onAuthStateChange((_event, nextSession) => {
+    } = supabase.auth.onAuthStateChange((event, nextSession) => {
       if (!isMounted) return
       setSession(nextSession)
 
-      if (nextSession?.user) {
-        // Defer profile query slightly so trigger-created rows are visible right after signup
-        setTimeout(() => {
-          if (isMounted) {
-            fetchProfile(nextSession.user.id)
-          }
-        }, 0)
-      } else {
+      if (!nextSession?.user) {
         setProfile(null)
+        setProfileLoading(false)
+        if (event === 'SIGNED_OUT') {
+          setAuthError(null)
+        }
+        return
       }
+
+      // Skip redundant initial event since initAuth already fetches profile
+      if (event === 'INITIAL_SESSION') return
+
+      setTimeout(() => {
+        if (isMounted) {
+          fetchProfile(nextSession.user)
+        }
+      }, 0)
     })
 
     return () => {
@@ -100,8 +176,18 @@ export function AuthProvider({ children }) {
     })
     if (error) throw error
 
-    const loadedProfile = data?.user ? await fetchProfile(data.user.id) : null
-    return { session: data.session, user: data.user, profile: loadedProfile }
+    setSession(data.session)
+    if (data?.user) {
+      const { profile: loadedProfile, error: profileErr } = await fetchProfile(data.user)
+      return {
+        session: data.session,
+        user: data.user,
+        profile: loadedProfile,
+        profileError: profileErr,
+      }
+    }
+
+    return { session: data.session, user: data.user, profile: null, profileError: null }
   }
 
   const signUpClient = async ({ fullName, email, phone, password }) => {
@@ -122,7 +208,8 @@ export function AuthProvider({ children }) {
     if (error) throw error
 
     if (data?.session && data?.user) {
-      await fetchProfile(data.user.id)
+      setSession(data.session)
+      await fetchProfile(data.user)
     }
 
     return data
@@ -134,6 +221,8 @@ export function AuthProvider({ children }) {
     if (error) throw error
     setSession(null)
     setProfile(null)
+    setProfileLoading(false)
+    setAuthError(null)
   }
 
   const updateProfile = async (updates) => {
@@ -165,9 +254,20 @@ export function AuthProvider({ children }) {
     if (error) throw error
   }
 
+  const resetPassword = async (email) => {
+    if (!supabase) {
+      throw new Error('Supabase is not configured. Please add your .env keys first.')
+    }
+    const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), {
+      redirectTo: `${window.location.origin}/login`,
+    })
+    if (error) throw error
+  }
+
   const refreshProfile = useCallback(async () => {
     if (!session?.user) return null
-    return fetchProfile(session.user.id)
+    const { profile: refreshed } = await fetchProfile(session.user)
+    return refreshed
   }, [session, fetchProfile])
 
   const value = {
@@ -176,6 +276,7 @@ export function AuthProvider({ children }) {
     profile,
     role: profile?.role ?? null,
     loading,
+    profileLoading,
     authError,
     isAuthenticated: Boolean(session?.user),
     isAdmin: profile?.role === 'admin',
@@ -185,6 +286,7 @@ export function AuthProvider({ children }) {
     signOut,
     updateProfile,
     updatePassword,
+    resetPassword,
     refreshProfile,
   }
 

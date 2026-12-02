@@ -43,11 +43,11 @@ export function ClientPhotosPage() {
         />
       ) : (
         <>
-          <div className="flex flex-col gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-xs sm:flex-row sm:items-center sm:justify-between">
+          <div className="solutionx-card flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
             <select
               value={stageFilter}
               onChange={(e) => setStageFilter(e.target.value)}
-              className="rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm outline-none focus:border-[#172B4D]"
+              className="rounded-full border border-slate-200 bg-[#F5F7FA] px-4 py-2 text-sm font-medium text-[#172B4D] outline-none focus:border-[#172B4D]"
             >
               <option value="all">All Stages</option>
               {CONSTRUCTION_STAGES.map((stage) => (
@@ -56,7 +56,7 @@ export function ClientPhotosPage() {
                 </option>
               ))}
             </select>
-            <span className="text-xs font-medium text-slate-500">
+            <span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-600">
               {filteredPhotos.length} photo{filteredPhotos.length === 1 ? '' : 's'}
             </span>
           </div>
@@ -74,7 +74,7 @@ export function ClientPhotosPage() {
                   key={photo.id}
                   type="button"
                   onClick={() => setLightboxIndex(index)}
-                  className="group overflow-hidden rounded-2xl border border-slate-200 bg-white text-left shadow-xs transition hover:shadow-md"
+                  className="solutionx-card group overflow-hidden text-left transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md"
                 >
                   <div className="relative aspect-video w-full overflow-hidden bg-slate-100">
                     {photo.signedUrl ? (
@@ -89,7 +89,7 @@ export function ClientPhotosPage() {
                       </div>
                     )}
                     {photo.stage_name && (
-                      <span className="absolute left-3 top-3 rounded-full bg-[#172B4D]/85 px-2.5 py-1 text-[11px] font-semibold text-white">
+                      <span className="absolute left-3 top-3 rounded-full bg-[#172B4D]/85 px-2.5 py-1 text-[11px] font-semibold text-white backdrop-blur-xs">
                         {photo.stage_name}
                       </span>
                     )}

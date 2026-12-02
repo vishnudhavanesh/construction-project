@@ -202,9 +202,9 @@ export function PhotosManagementPage() {
             type="button"
             onClick={openUploadModal}
             disabled={properties.length === 0}
-            className="inline-flex items-center gap-2 rounded-xl bg-[#F59E0B] px-4 py-2.5 text-sm font-semibold text-[#172B4D] shadow-xs transition hover:bg-[#D97706] disabled:opacity-50"
+            className="inline-flex items-center gap-2 rounded-full bg-[#172B4D] px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-[#0B1324] disabled:opacity-50"
           >
-            <ImagePlus className="h-4 w-4" />
+            <ImagePlus className="h-4 w-4 text-[#F59E0B]" />
             Upload Photos
           </button>
         }
@@ -219,12 +219,12 @@ export function PhotosManagementPage() {
       )}
 
       {/* Filters */}
-      <div className="flex flex-col gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-xs sm:flex-row sm:items-center sm:justify-between">
+      <div className="solutionx-card flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex flex-wrap items-center gap-3">
           <select
             value={propertyFilter}
             onChange={(e) => setPropertyFilter(e.target.value)}
-            className="rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm outline-none focus:border-[#172B4D]"
+            className="rounded-full border border-slate-200 bg-[#F5F7FA] px-4 py-2 text-sm font-medium text-[#172B4D] outline-none focus:border-[#172B4D]"
           >
             <option value="all">All Properties</option>
             {properties.map((p) => (
@@ -237,7 +237,7 @@ export function PhotosManagementPage() {
           <select
             value={stageFilter}
             onChange={(e) => setStageFilter(e.target.value)}
-            className="rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm outline-none focus:border-[#172B4D]"
+            className="rounded-full border border-slate-200 bg-[#F5F7FA] px-4 py-2 text-sm font-medium text-[#172B4D] outline-none focus:border-[#172B4D]"
           >
             <option value="all">All Stages</option>
             {CONSTRUCTION_STAGES.map((stage) => (
@@ -248,7 +248,7 @@ export function PhotosManagementPage() {
           </select>
         </div>
 
-        <span className="text-xs font-medium text-slate-500">
+        <span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-600">
           {filteredPhotos.length} photo{filteredPhotos.length === 1 ? '' : 's'}
         </span>
       </div>
@@ -263,7 +263,7 @@ export function PhotosManagementPage() {
               <button
                 type="button"
                 onClick={openUploadModal}
-                className="rounded-xl bg-[#172B4D] px-4 py-2 text-sm font-semibold text-white"
+                className="rounded-full bg-[#172B4D] px-5 py-2 text-sm font-semibold text-white"
               >
                 Upload First Photo
               </button>
@@ -275,7 +275,7 @@ export function PhotosManagementPage() {
           {filteredPhotos.map((photo, index) => (
             <div
               key={photo.id}
-              className="group overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs transition hover:shadow-md"
+              className="solutionx-card group overflow-hidden transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md"
             >
               <button
                 type="button"
@@ -313,7 +313,7 @@ export function PhotosManagementPage() {
                   <button
                     type="button"
                     onClick={() => setDeleteTarget(photo)}
-                    className="rounded-lg p-1.5 text-slate-400 transition hover:bg-rose-50 hover:text-rose-600"
+                    className="rounded-full p-1.5 text-slate-400 transition hover:bg-rose-50 hover:text-rose-600"
                     title="Delete photo"
                   >
                     <Trash2 className="h-4 w-4" />
@@ -326,7 +326,7 @@ export function PhotosManagementPage() {
                     {formatDate(photo.taken_at || photo.created_at)}
                   </span>
                   {photo.update?.title && (
-                    <span className="max-w-[160px] truncate rounded bg-amber-50 px-2 py-0.5 text-[11px] font-medium text-amber-800">
+                    <span className="max-w-[160px] truncate rounded-full bg-amber-50 px-2.5 py-0.5 text-[11px] font-medium text-amber-800">
                       {photo.update.title}
                     </span>
                   )}
@@ -347,7 +347,7 @@ export function PhotosManagementPage() {
         <form onSubmit={handleUploadSubmit} className="space-y-4">
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
-              <label className="mb-1 block text-sm font-medium text-slate-700">
+              <label className="mb-1 block text-xs font-semibold text-slate-700">
                 Property *
               </label>
               <select
@@ -359,7 +359,7 @@ export function PhotosManagementPage() {
                   const p = properties.find((item) => item.id === nextId)
                   if (p?.current_stage) setUploadStage(p.current_stage)
                 }}
-                className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm outline-none focus:border-[#172B4D]"
+                className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm outline-none focus:border-[#172B4D]"
               >
                 {properties.map((p) => (
                   <option key={p.id} value={p.id}>
@@ -370,11 +370,11 @@ export function PhotosManagementPage() {
             </div>
 
             <div>
-              <label className="mb-1 block text-sm font-medium text-slate-700">Stage</label>
+              <label className="mb-1 block text-xs font-semibold text-slate-700">Stage</label>
               <select
                 value={uploadStage}
                 onChange={(e) => setUploadStage(e.target.value)}
-                className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm outline-none focus:border-[#172B4D]"
+                className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm outline-none focus:border-[#172B4D]"
               >
                 {CONSTRUCTION_STAGES.map((stage) => (
                   <option key={stage} value={stage}>
@@ -386,13 +386,13 @@ export function PhotosManagementPage() {
           </div>
 
           <div>
-            <label className="mb-1 block text-sm font-medium text-slate-700">
+            <label className="mb-1 block text-xs font-semibold text-slate-700">
               Link to Milestone Update (Optional)
             </label>
             <select
               value={uploadUpdateId}
               onChange={(e) => setUploadUpdateId(e.target.value)}
-              className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm outline-none focus:border-[#172B4D]"
+              className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm outline-none focus:border-[#172B4D]"
             >
               <option value="">-- General Site Photo --</option>
               {updatesForUploadProperty.map((u) => (
@@ -405,28 +405,28 @@ export function PhotosManagementPage() {
 
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
-              <label className="mb-1 block text-sm font-medium text-slate-700">Caption</label>
+              <label className="mb-1 block text-xs font-semibold text-slate-700">Caption</label>
               <input
                 type="text"
                 value={uploadCaption}
                 onChange={(e) => setUploadCaption(e.target.value)}
                 placeholder="e.g., West elevation brickwork"
-                className="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm outline-none focus:border-[#172B4D]"
+                className="w-full rounded-xl border border-slate-200 px-3.5 py-2 text-sm outline-none focus:border-[#172B4D]"
               />
             </div>
 
             <div>
-              <label className="mb-1 block text-sm font-medium text-slate-700">Date Taken</label>
+              <label className="mb-1 block text-xs font-semibold text-slate-700">Date Taken</label>
               <input
                 type="date"
                 value={uploadDate}
                 onChange={(e) => setUploadDate(e.target.value)}
-                className="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm outline-none focus:border-[#172B4D]"
+                className="w-full rounded-xl border border-slate-200 px-3.5 py-2 text-sm outline-none focus:border-[#172B4D]"
               />
             </div>
           </div>
 
-          <label className="flex cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed border-slate-300 bg-slate-50 px-4 py-7 text-center transition hover:border-[#F59E0B] hover:bg-amber-50/30">
+          <label className="flex cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed border-slate-200 bg-[#F5F7FA] px-4 py-7 text-center transition hover:border-[#F59E0B] hover:bg-amber-50/30">
             <UploadCloud className="h-8 w-8 text-[#172B4D]" />
             <span className="mt-2 text-sm font-semibold text-[#172B4D]">
               Click to select site photos
@@ -444,7 +444,7 @@ export function PhotosManagementPage() {
           </label>
 
           {selectedFiles.length > 0 && (
-            <div className="rounded-xl bg-slate-50 p-3 text-xs text-slate-700">
+            <div className="rounded-2xl bg-[#F5F7FA] p-3.5 text-xs text-slate-700">
               <p className="font-semibold text-[#172B4D]">
                 {selectedFiles.length} file{selectedFiles.length > 1 ? 's' : ''} ready:
               </p>
@@ -462,14 +462,14 @@ export function PhotosManagementPage() {
             <button
               type="button"
               onClick={() => setUploadModalOpen(false)}
-              className="rounded-xl border border-slate-200 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
+              className="rounded-full border border-slate-200 px-5 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={uploading || selectedFiles.length === 0}
-              className="rounded-xl bg-[#172B4D] px-5 py-2 text-sm font-semibold text-white hover:bg-[#223C69] disabled:opacity-60"
+              className="rounded-full bg-[#172B4D] px-6 py-2 text-sm font-semibold text-white hover:bg-[#0B1324] disabled:opacity-60"
             >
               {uploading ? 'Uploading...' : 'Upload Photos'}
             </button>

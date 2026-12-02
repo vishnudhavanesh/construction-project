@@ -118,7 +118,7 @@ export function AdminDashboard() {
       to: '/admin/properties',
     },
     {
-      label: 'Active Constructions',
+      label: 'Active Sites',
       value: stats.activeProjects,
       icon: Hammer,
       accent: 'bg-indigo-50 text-indigo-700',
@@ -139,7 +139,7 @@ export function AdminDashboard() {
       to: '/admin/progress',
     },
     {
-      label: 'Progress Photos',
+      label: 'Site Photos',
       value: stats.photos,
       icon: Camera,
       accent: 'bg-slate-100 text-[#172B4D]',
@@ -151,18 +151,18 @@ export function AdminDashboard() {
     <div className="space-y-6">
       <PageHeader
         title="Admin Overview"
-        subtitle="Monitor all clients, residential projects, construction stages, and site uploads."
+        subtitle="Manage clients, residential builds, construction stages, and site uploads."
         action={
           <div className="flex flex-wrap gap-2.5">
             <Link
               to="/admin/clients"
-              className="rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-[#172B4D] transition hover:bg-slate-50"
+              className="rounded-full border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-[#172B4D] shadow-2xs transition hover:bg-slate-50"
             >
               Manage Clients
             </Link>
             <Link
               to="/admin/properties"
-              className="rounded-xl bg-[#F59E0B] px-4 py-2 text-sm font-semibold text-[#172B4D] shadow-xs transition hover:bg-[#D97706]"
+              className="rounded-full bg-[#172B4D] px-5 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-[#0B1324]"
             >
               + Add Property
             </Link>
@@ -172,6 +172,40 @@ export function AdminDashboard() {
 
       {error && <FeedbackBanner type="error" message={error} />}
 
+      {/* Solutionx-inspired Showcase Summary Banner */}
+      <section className="solutionx-showcase-bg relative overflow-hidden rounded-3xl p-6 text-white shadow-md sm:p-7">
+        <div className="pointer-events-none absolute -right-12 -top-12 h-44 w-44 rounded-full bg-white/[0.04]" />
+        <div className="relative z-10 flex flex-col justify-between gap-6 lg:flex-row lg:items-center">
+          <div>
+            <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-1 text-[11px] font-semibold text-[#F59E0B]">
+              <span className="h-1.5 w-1.5 rounded-full bg-[#F59E0B]" />
+              Operations Command Center
+            </span>
+            <h2 className="mt-3 text-xl font-bold text-white sm:text-2xl">
+              {stats.activeProjects} active construction{stats.activeProjects === 1 ? '' : 's'} at{' '}
+              {stats.avgProgress}% average progress
+            </h2>
+            <p className="mt-1 text-sm text-slate-300">
+              Keep every homeowner updated with live stage milestones and verified site photos.
+            </p>
+          </div>
+          <div className="flex flex-wrap gap-2.5">
+            <Link
+              to="/admin/progress"
+              className="rounded-full bg-[#F59E0B] px-5 py-2.5 text-sm font-semibold text-[#172B4D] shadow-xs transition hover:bg-[#D97706]"
+            >
+              Post Milestone Update
+            </Link>
+            <Link
+              to="/admin/photos"
+              className="rounded-full border border-white/20 bg-white/10 px-5 py-2.5 text-sm font-semibold text-white backdrop-blur-xs transition hover:bg-white/20"
+            >
+              Upload Site Photos
+            </Link>
+          </div>
+        </div>
+      </section>
+
       {/* KPI Grid */}
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
         {statCards.map((card) => {
@@ -180,7 +214,7 @@ export function AdminDashboard() {
             <Link
               key={card.label}
               to={card.to}
-              className="group rounded-2xl border border-slate-200 bg-white p-4 shadow-xs transition hover:border-[#F59E0B]/60 hover:shadow-md"
+              className="solutionx-card group p-4 transition-all duration-200 hover:-translate-y-0.5 hover:border-[#F59E0B]/60 hover:shadow-md"
             >
               <div className="flex items-center justify-between">
                 <span className="text-xs font-medium text-slate-500">{card.label}</span>
@@ -188,7 +222,7 @@ export function AdminDashboard() {
                   <Icon className="h-4 w-4" />
                 </div>
               </div>
-              <p className="mt-3 text-2xl font-bold text-[#172B4D]">{card.value}</p>
+              <p className="mt-3 tabular-nums text-2xl font-bold text-[#172B4D]">{card.value}</p>
             </Link>
           )
         })}
@@ -197,15 +231,15 @@ export function AdminDashboard() {
       {/* Main Two-Column Section */}
       <div className="grid gap-6 lg:grid-cols-12">
         {/* Properties & Progress */}
-        <section className="lg:col-span-7 rounded-2xl border border-slate-200 bg-white p-6 shadow-xs">
-          <div className="mb-4 flex items-center justify-between">
+        <section className="solutionx-card lg:col-span-7 p-6">
+          <div className="mb-5 flex items-center justify-between">
             <div>
               <h2 className="text-base font-semibold text-[#172B4D]">Active Properties</h2>
               <p className="text-xs text-slate-500">Current stage and client assignment</p>
             </div>
             <Link
               to="/admin/properties"
-              className="inline-flex items-center gap-1 text-xs font-semibold text-[#172B4D] hover:text-[#D97706]"
+              className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-3 py-1.5 text-xs font-semibold text-[#172B4D] transition hover:bg-slate-200"
             >
               View all <ArrowRight className="h-3.5 w-3.5" />
             </Link>
@@ -219,30 +253,30 @@ export function AdminDashboard() {
               action={
                 <Link
                   to="/admin/properties"
-                  className="rounded-xl bg-[#172B4D] px-4 py-2 text-sm font-semibold text-white"
+                  className="rounded-full bg-[#172B4D] px-5 py-2 text-sm font-semibold text-white"
                 >
                   Add Property
                 </Link>
               }
             />
           ) : (
-            <div className="space-y-4">
+            <div className="space-y-3.5">
               {properties.slice(0, 5).map((prop) => (
                 <div
                   key={prop.id}
-                  className="rounded-xl border border-slate-100 bg-[#F5F7FA]/60 p-4 transition hover:border-slate-200"
+                  className="rounded-2xl border border-slate-100 bg-[#F5F7FA]/75 p-4 transition hover:border-slate-200 hover:bg-white"
                 >
                   <div className="flex flex-wrap items-start justify-between gap-2">
                     <div>
                       <div className="flex items-center gap-2">
                         <h3 className="text-sm font-semibold text-[#172B4D]">{prop.title}</h3>
                         {prop.property_code && (
-                          <span className="rounded-md bg-slate-200/70 px-2 py-0.5 text-[11px] font-medium text-slate-600">
+                          <span className="rounded-full bg-slate-200/80 px-2.5 py-0.5 text-[11px] font-semibold text-slate-700">
                             {prop.property_code}
                           </span>
                         )}
                       </div>
-                      <p className="mt-0.5 text-xs text-slate-500">
+                      <p className="mt-1 text-xs text-slate-500">
                         Client:{' '}
                         <span className="font-medium text-slate-700">
                           {prop.client?.full_name || 'Unassigned'}
@@ -262,15 +296,15 @@ export function AdminDashboard() {
         </section>
 
         {/* Recent Construction Updates */}
-        <section className="lg:col-span-5 rounded-2xl border border-slate-200 bg-white p-6 shadow-xs">
-          <div className="mb-4 flex items-center justify-between">
+        <section className="solutionx-card lg:col-span-5 p-6">
+          <div className="mb-5 flex items-center justify-between">
             <div>
               <h2 className="text-base font-semibold text-[#172B4D]">Recent Progress Updates</h2>
               <p className="text-xs text-slate-500">Latest site milestone entries</p>
             </div>
             <Link
               to="/admin/progress"
-              className="inline-flex items-center gap-1 text-xs font-semibold text-[#172B4D] hover:text-[#D97706]"
+              className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-3 py-1.5 text-xs font-semibold text-[#172B4D] transition hover:bg-slate-200"
             >
               Manage <ArrowRight className="h-3.5 w-3.5" />
             </Link>
@@ -284,7 +318,7 @@ export function AdminDashboard() {
               action={
                 <Link
                   to="/admin/progress"
-                  className="rounded-xl bg-[#F59E0B] px-4 py-2 text-sm font-semibold text-[#172B4D]"
+                  className="rounded-full bg-[#F59E0B] px-5 py-2 text-sm font-semibold text-[#172B4D]"
                 >
                   Post Update
                 </Link>
@@ -295,7 +329,7 @@ export function AdminDashboard() {
               {recentUpdates.map((upd) => (
                 <div
                   key={upd.id}
-                  className="rounded-xl border border-slate-100 p-3.5 transition hover:bg-slate-50"
+                  className="rounded-2xl border border-slate-100 p-3.5 transition hover:border-slate-200 hover:bg-[#F5F7FA]/60"
                 >
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">
@@ -308,9 +342,9 @@ export function AdminDashboard() {
                     </div>
                     <StatusBadge status={upd.status} className="shrink-0" />
                   </div>
-                  <div className="mt-2 flex items-center justify-between text-xs text-slate-500">
+                  <div className="mt-2.5 flex items-center justify-between text-xs text-slate-500">
                     <span>{formatDate(upd.update_date)}</span>
-                    <span className="font-semibold text-[#172B4D]">
+                    <span className="tabular-nums font-semibold text-[#172B4D]">
                       {upd.progress_percentage}%
                     </span>
                   </div>

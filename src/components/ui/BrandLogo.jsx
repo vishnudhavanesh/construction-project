@@ -1,15 +1,23 @@
-import { HardHat } from 'lucide-react'
-
 export function BrandLogo({ dark = false, showTagline = false, compact = false }) {
   return (
     <div className="flex items-center gap-3">
-      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#F59E0B] text-[#172B4D] shadow-sm">
-        <HardHat className="h-5 w-5 stroke-[2.25]" />
+      <div
+        className={`flex shrink-0 items-center justify-center overflow-hidden rounded-xl transition-transform ${
+          dark
+            ? 'h-10 w-10 bg-white p-1 shadow-sm'
+            : 'h-10 w-10 bg-white border border-slate-200/80 p-1 shadow-xs'
+        }`}
+      >
+        <img
+          src="/sugam-logo.png"
+          alt="Sugam Construction logo"
+          className="h-full w-full object-contain"
+        />
       </div>
       {!compact && (
         <div className="leading-tight">
           <div
-            className={`font-semibold tracking-tight text-base ${
+            className={`text-[15px] font-semibold tracking-tight ${
               dark ? 'text-white' : 'text-[#172B4D]'
             }`}
             style={{ fontFamily: 'var(--font-heading)' }}
@@ -18,7 +26,7 @@ export function BrandLogo({ dark = false, showTagline = false, compact = false }
           </div>
           {showTagline && (
             <p
-              className={`text-xs ${
+              className={`mt-0.5 text-[11px] font-medium ${
                 dark ? 'text-slate-300' : 'text-slate-500'
               }`}
             >
