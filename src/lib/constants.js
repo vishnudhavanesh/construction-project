@@ -69,15 +69,88 @@ export const STATUS_BADGE_MAP = {
   },
 }
 
+export function toLocalDateISO(date = new Date()) {
+  const year = date.getFullYear()
+  const month = String(date.getMonth() + 1).padStart(2, '0')
+  const day = String(date.getDate()).padStart(2, '0')
+  return `${year}-${month}-${day}`
+}
+
+/**
+ * Returns { startDate, endDate } covering today and the previous 6 calendar days
+ * (7 calendar dates total) in local YYYY-MM-DD format.
+ */
+export function getLast7DaysRange(referenceDate = new Date()) {
+  const end = new Date(
+    referenceDate.getFullYear(),
+    referenceDate.getMonth(),
+    referenceDate.getDate()
+  )
+  const start = new Date(
+    referenceDate.getFullYear(),
+    referenceDate.getMonth(),
+    referenceDate.getDate() - 6
+  )
+  return {
+    startDate: toLocalDateISO(start),
+    endDate: toLocalDateISO(end),
+  }
+}
+
+export function getLastNDaysRange(days, referenceDate = new Date()) {
+  const end = new Date(
+    referenceDate.getFullYear(),
+    referenceDate.getMonth(),
+    referenceDate.getDate()
+  )
+  const start = new Date(
+    referenceDate.getFullYear(),
+    referenceDate.getMonth(),
+    referenceDate.getDate() - Math.max(0, days - 1)
+  )
+  return {
+    startDate: toLocalDateISO(start),
+    endDate: toLocalDateISO(end),
+  }
+}
+
+export function parseLocalDate(dateString) {
+  if (!dateString) return null
+  const dateOnlyMatch = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(dateString).trim())
+  if (dateOnlyMatch) {
+    const [, y, m, d] = dateOnlyMatch
+    return new Date(Number(y), Number(m) - 1, Number(d))
+  }
+  const parsed = new Date(dateString)
+  return Number.isNaN(parsed.getTime()) ? null : parsed
+}
+
 export function formatDate(dateString) {
   if (!dateString) return 'Not set'
-  const parsed = new Date(dateString)
-  if (Number.isNaN(parsed.getTime())) return dateString
+  const parsed = parseLocalDate(dateString)
+  if (!parsed) return dateString
   return parsed.toLocaleDateString('en-IN', {
     day: 'numeric',
     month: 'short',
     year: 'numeric',
   })
+}
+
+export function getRelativeDayLabel(dateString, referenceDate = new Date()) {
+  const parsed = parseLocalDate(dateString)
+  if (!parsed) return ''
+  const today = new Date(
+    referenceDate.getFullYear(),
+    referenceDate.getMonth(),
+    referenceDate.getDate()
+  )
+  const target = new Date(parsed.getFullYear(), parsed.getMonth(), parsed.getDate())
+  const diffDays = Math.round((today.getTime() - target.getTime()) / 86400000)
+
+  if (diffDays === 0) return 'Today'
+  if (diffDays === 1) return 'Yesterday'
+  if (diffDays > 1 && diffDays <= 6) return `${diffDays} days ago`
+  return ''
 }
 
 export function formatCurrency(amount) {

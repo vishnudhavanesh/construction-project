@@ -1,8 +1,9 @@
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import {
   ArrowRight,
   Calendar,
+  CalendarDays,
   Camera,
   ClipboardList,
   Home,
@@ -11,6 +12,11 @@ import {
 import { useAuth } from '../../context/AuthContext'
 import { useClientPortalData } from '../../hooks/useClientPortalData'
 import { formatDate } from '../../lib/constants'
+import { ActivityCard } from '../../components/ui/ActivityCard'
+import {
+  ActivityDateFilter,
+  resolveDateFilterRange,
+} from '../../components/ui/ActivityDateFilter'
 import {
   EmptyState,
   FeedbackBanner,
@@ -24,8 +30,18 @@ import { StatusBadge } from '../../components/ui/StatusBadge'
 
 export function ClientDashboard() {
   const { profile } = useAuth()
+  const [datePreset, setDatePreset] = useState('last7')
+  const [customStart, setCustomStart] = useState('')
+  const [customEnd, setCustomEnd] = useState('')
+
+  const { startDate, endDate } = useMemo(
+    () => resolveDateFilterRange(datePreset, customStart, customEnd),
+    [datePreset, customStart, customEnd]
+  )
+
   const {
     loading,
+    detailsLoading,
     error,
     properties,
     activeProperty,
@@ -33,9 +49,21 @@ export function ClientDashboard() {
     setActivePropertyId,
     updates,
     photos,
-  } = useClientPortalData()
+  } = useClientPortalData({ startDate, endDate })
 
+  const [lightboxPhotos, setLightboxPhotos] = useState([])
   const [lightboxIndex, setLightboxIndex] = useState(null)
+
+  const photosByUpdateId = useMemo(() => {
+    const map = new Map()
+    photos.forEach((photo) => {
+      if (!photo.update_id) return
+      const existing = map.get(photo.update_id) || []
+      existing.push(photo)
+      map.set(photo.update_id, existing)
+    })
+    return map
+  }, [photos])
 
   if (loading) return <LoadingScreen message="Loading your home progress..." />
 
@@ -43,7 +71,7 @@ export function ClientDashboard() {
     <div className="space-y-6">
       <PageHeader
         title={`Welcome, ${profile?.full_name || 'Homeowner'}`}
-        subtitle="Track your home construction milestones, timeline history, and verified site photos."
+        subtitle="Track your home construction milestones, last 7 days work updates, and verified site photos."
         action={
           properties.length > 1 && (
             <select
@@ -132,61 +160,85 @@ export function ClientDashboard() {
             </div>
           </section>
 
-          {/* Timeline + Recent Photos Grid */}
+          {/* Last 7 Days Work Updates + Recent Site Photos Grid */}
           <div className="grid gap-6 lg:grid-cols-12">
-            {/* Recent Updates */}
-            <section className="solutionx-card lg:col-span-7 p-6">
-              <div className="mb-5 flex items-center justify-between">
-                <div>
-                  <h3 className="text-base font-bold text-[#172B4D]">Recent Timeline Updates</h3>
-                  <p className="text-xs text-slate-500">Latest site activity and milestones</p>
+            {/* Last 7 Days Work Updates */}
+            <section className="solutionx-card lg:col-span-8 p-6 space-y-5">
+              <div className="flex flex-wrap items-start justify-between gap-3">
+                <div className="flex items-start gap-3">
+                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-[#172B4D] text-[#F59E0B]">
+                    <CalendarDays className="h-5 w-5" />
+                  </div>
+                  <div>
+                    <h3 className="text-lg font-bold text-[#172B4D]">
+                      Last 7 Days Work Updates
+                    </h3>
+                    <p className="text-xs text-slate-500">
+                      Daily site work logs, stage progress, admin remarks, and photos
+                    </p>
+                  </div>
                 </div>
                 <Link
                   to="/client/timeline"
-                  className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-3 py-1.5 text-xs font-semibold text-[#172B4D] transition hover:bg-slate-200"
+                  className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-3.5 py-1.5 text-xs font-semibold text-[#172B4D] transition hover:bg-slate-200"
                 >
                   Full Timeline <ArrowRight className="h-3.5 w-3.5" />
                 </Link>
               </div>
 
-              {updates.length === 0 ? (
+              <ActivityDateFilter
+                preset={datePreset}
+                onPresetChange={setDatePreset}
+                customStart={customStart}
+                onCustomStartChange={setCustomStart}
+                customEnd={customEnd}
+                onCustomEndChange={setCustomEnd}
+              />
+
+              {detailsLoading ? (
+                <div className="py-8 text-center text-sm text-slate-500">
+                  Loading construction activities...
+                </div>
+              ) : updates.length === 0 ? (
                 <EmptyState
                   icon={ClipboardList}
-                  title="No timeline updates yet"
-                  description="Site engineers will post stage updates here as work progresses."
+                  title="No construction updates available for this period"
+                  description={
+                    datePreset === 'last7'
+                      ? 'There have been no construction activity entries logged in the last 7 days. You can browse older history below.'
+                      : 'Try selecting a wider date range or viewing all history.'
+                  }
+                  action={
+                    datePreset !== 'all' && (
+                      <button
+                        type="button"
+                        onClick={() => setDatePreset('all')}
+                        className="rounded-full bg-[#172B4D] px-5 py-2 text-xs font-semibold text-white transition hover:bg-[#0B1324]"
+                      >
+                        View All History
+                      </button>
+                    )
+                  }
                 />
               ) : (
-                <div className="space-y-3.5">
-                  {updates.slice(0, 4).map((upd) => (
-                    <div
+                <div className="space-y-4">
+                  {updates.map((upd) => (
+                    <ActivityCard
                       key={upd.id}
-                      className="rounded-2xl border border-slate-100 bg-[#F5F7FA]/75 p-4 transition hover:border-slate-200 hover:bg-white"
-                    >
-                      <div className="flex flex-wrap items-center justify-between gap-2">
-                        <span className="rounded-full bg-[#172B4D] px-3 py-0.5 text-[11px] font-semibold text-white">
-                          {upd.stage_name}
-                        </span>
-                        <div className="flex items-center gap-2">
-                          <StatusBadge status={upd.status} />
-                          <span className="text-xs text-slate-500">
-                            {formatDate(upd.update_date)}
-                          </span>
-                        </div>
-                      </div>
-                      <h4 className="mt-2.5 text-sm font-bold text-[#172B4D]">{upd.title}</h4>
-                      {upd.description && (
-                        <p className="mt-1 text-xs leading-relaxed text-slate-600">
-                          {upd.description}
-                        </p>
-                      )}
-                    </div>
+                      activity={upd}
+                      photos={photosByUpdateId.get(upd.id) || []}
+                      onPhotoClick={(photoGroup, idx) => {
+                        setLightboxPhotos(photoGroup)
+                        setLightboxIndex(idx)
+                      }}
+                    />
                   ))}
                 </div>
               )}
             </section>
 
             {/* Recent Site Photos */}
-            <section className="solutionx-card lg:col-span-5 p-6">
+            <section className="solutionx-card lg:col-span-4 p-6 h-fit">
               <div className="mb-5 flex items-center justify-between">
                 <div>
                   <h3 className="text-base font-bold text-[#172B4D]">Recent Site Photos</h3>
@@ -212,7 +264,10 @@ export function ClientDashboard() {
                     <button
                       key={photo.id}
                       type="button"
-                      onClick={() => setLightboxIndex(index)}
+                      onClick={() => {
+                        setLightboxPhotos(photos)
+                        setLightboxIndex(index)
+                      }}
                       className="group relative aspect-square overflow-hidden rounded-2xl bg-slate-100 text-left shadow-2xs"
                     >
                       {photo.signedUrl ? (
@@ -245,7 +300,7 @@ export function ClientDashboard() {
       )}
 
       <PhotoLightbox
-        photos={photos}
+        photos={lightboxPhotos}
         activeIndex={lightboxIndex}
         onClose={() => setLightboxIndex(null)}
         onSelectIndex={setLightboxIndex}

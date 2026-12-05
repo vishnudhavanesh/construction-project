@@ -3,6 +3,7 @@ import { AuthProvider, useAuth } from './context/AuthContext'
 import { ProtectedRoute } from './components/ProtectedRoute'
 import { DashboardLayout } from './components/layout/DashboardLayout'
 import { LoadingScreen } from './components/ui/FeedbackBanner'
+import { AuthCallbackPage } from './pages/AuthCallbackPage'
 import { LoginPage } from './pages/LoginPage'
 import { ProfileSettingsPage } from './pages/ProfileSettingsPage'
 import { AdminDashboard } from './pages/admin/AdminDashboard'
@@ -15,8 +16,27 @@ import { MyHousePage } from './pages/client/MyHousePage'
 import { ClientTimelinePage } from './pages/client/ClientTimelinePage'
 import { ClientPhotosPage } from './pages/client/ClientPhotosPage'
 
+function hasAuthCallbackParams() {
+  if (typeof window === 'undefined') return false
+  const search = window.location.search || ''
+  const hash = window.location.hash || ''
+  return (
+    search.includes('code=') ||
+    search.includes('token_hash=') ||
+    search.includes('error=') ||
+    search.includes('error_code=') ||
+    hash.includes('access_token=') ||
+    hash.includes('error=') ||
+    hash.includes('error_code=')
+  )
+}
+
 function RootRedirect() {
   const { isAuthenticated, profile, loading, profileLoading } = useAuth()
+
+  if (hasAuthCallbackParams()) {
+    return <Navigate to={`/auth/callback${window.location.search}${window.location.hash}`} replace />
+  }
 
   if (loading || (isAuthenticated && profileLoading && !profile)) {
     return (
@@ -40,6 +60,7 @@ export default function App() {
         <Routes>
           <Route path="/" element={<RootRedirect />} />
           <Route path="/login" element={<LoginPage />} />
+          <Route path="/auth/callback" element={<AuthCallbackPage />} />
 
           {/* Admin Portal Routes */}
           <Route element={<ProtectedRoute allowedRoles={['admin']} />}>

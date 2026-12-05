@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react'
-import { isSupabaseConfigured, supabase } from '../lib/supabase'
+import { getAuthRedirectUrl, isSupabaseConfigured, supabase } from '../lib/supabase'
 
 const AuthContext = createContext(null)
 
@@ -199,6 +199,7 @@ export function AuthProvider({ children }) {
       email: email.trim(),
       password,
       options: {
+        emailRedirectTo: getAuthRedirectUrl('/auth/callback'),
         data: {
           full_name: fullName.trim(),
           phone: phone?.trim() || '',
@@ -213,6 +214,20 @@ export function AuthProvider({ children }) {
     }
 
     return data
+  }
+
+  const resendConfirmation = async (email) => {
+    if (!supabase) {
+      throw new Error('Supabase is not configured. Please add your .env keys first.')
+    }
+    const { error } = await supabase.auth.resend({
+      type: 'signup',
+      email: email.trim(),
+      options: {
+        emailRedirectTo: getAuthRedirectUrl('/auth/callback'),
+      },
+    })
+    if (error) throw error
   }
 
   const signOut = async () => {
@@ -259,7 +274,7 @@ export function AuthProvider({ children }) {
       throw new Error('Supabase is not configured. Please add your .env keys first.')
     }
     const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), {
-      redirectTo: `${window.location.origin}/login`,
+      redirectTo: getAuthRedirectUrl('/auth/callback?type=recovery'),
     })
     if (error) throw error
   }
@@ -283,6 +298,7 @@ export function AuthProvider({ children }) {
     isClient: profile?.role === 'client',
     signIn,
     signUpClient,
+    resendConfirmation,
     signOut,
     updateProfile,
     updatePassword,

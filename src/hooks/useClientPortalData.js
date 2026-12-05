@@ -2,12 +2,13 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { supabase } from '../lib/supabase'
 import { attachSignedPhotoUrls } from '../lib/storage'
 
-export function useClientPortalData() {
+export function useClientPortalData({ startDate = '', endDate = '' } = {}) {
   const [properties, setProperties] = useState([])
   const [activePropertyId, setActivePropertyId] = useState('')
   const [updates, setUpdates] = useState([])
   const [photos, setPhotos] = useState([])
   const [loading, setLoading] = useState(true)
+  const [detailsLoading, setDetailsLoading] = useState(false)
   const [error, setError] = useState('')
 
   const loadProperties = useCallback(async () => {
@@ -47,14 +48,24 @@ export function useClientPortalData() {
     let isMounted = true
 
     const loadPropertyDetails = async () => {
+      setDetailsLoading(true)
       try {
+        let updatesQuery = supabase
+          .from('construction_updates')
+          .select('*')
+          .eq('property_id', activePropertyId)
+          .order('update_date', { ascending: false })
+          .order('created_at', { ascending: false })
+
+        if (startDate) {
+          updatesQuery = updatesQuery.gte('update_date', startDate)
+        }
+        if (endDate) {
+          updatesQuery = updatesQuery.lte('update_date', endDate)
+        }
+
         const [updatesRes, photosRes] = await Promise.all([
-          supabase
-            .from('construction_updates')
-            .select('*')
-            .eq('property_id', activePropertyId)
-            .order('update_date', { ascending: false })
-            .order('created_at', { ascending: false }),
+          updatesQuery,
           supabase
             .from('progress_photos')
             .select('*')
@@ -76,6 +87,10 @@ export function useClientPortalData() {
         if (isMounted) {
           setError(err.message || 'Failed to load construction details.')
         }
+      } finally {
+        if (isMounted) {
+          setDetailsLoading(false)
+        }
       }
     }
 
@@ -83,7 +98,7 @@ export function useClientPortalData() {
     return () => {
       isMounted = false
     }
-  }, [activePropertyId])
+  }, [activePropertyId, startDate, endDate])
 
   const activeProperty = useMemo(
     () => properties.find((p) => p.id === activePropertyId) || null,
@@ -92,6 +107,7 @@ export function useClientPortalData() {
 
   return {
     loading,
+    detailsLoading,
     error,
     properties,
     activeProperty,

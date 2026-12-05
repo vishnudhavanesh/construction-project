@@ -243,6 +243,8 @@ export function LoginPage() {
   const [activeSlide, setActiveSlide] = useState(0)
   const [errorMsg, setErrorMsg] = useState('')
   const [successMsg, setSuccessMsg] = useState('')
+  const [canResendConfirm, setCanResendConfirm] = useState(false)
+  const [resendingEmail, setResendingEmail] = useState(false)
 
   const {
     isAuthenticated,
@@ -250,10 +252,33 @@ export function LoginPage() {
     authError,
     signIn,
     signUpClient,
+    resendConfirmation,
     resetPassword,
     signOut,
   } = useAuth()
   const navigate = useNavigate()
+
+  useEffect(() => {
+    const searchParams = new URLSearchParams(window.location.search)
+    const rawHash = window.location.hash.startsWith('#')
+      ? window.location.hash.slice(1)
+      : window.location.hash
+    const hashParams = new URLSearchParams(rawHash)
+    const urlErrCode = searchParams.get('error_code') || hashParams.get('error_code')
+    const urlErrDesc = searchParams.get('error_description') || hashParams.get('error_description')
+
+    if (urlErrCode || urlErrDesc) {
+      if (urlErrCode === 'otp_expired') {
+        setErrorMsg(
+          'Your email confirmation link expired or was already used. Sign in below or resend a new confirmation link.'
+        )
+        setCanResendConfirm(true)
+      } else {
+        setErrorMsg((urlErrDesc || `Authentication error (${urlErrCode})`).replace(/\+/g, ' '))
+      }
+      window.history.replaceState({}, document.title, '/login')
+    }
+  }, [])
 
   useEffect(() => {
     if (isAuthenticated && profile?.role) {
@@ -292,6 +317,7 @@ export function LoginPage() {
   const handleSignIn = async (values) => {
     setErrorMsg('')
     setSuccessMsg('')
+    setCanResendConfirm(false)
     try {
       const { profile: loadedProfile, profileError } = await signIn(values)
       if (!loadedProfile) {
@@ -307,7 +333,30 @@ export function LoginPage() {
         navigate('/client', { replace: true })
       }
     } catch (err) {
-      setErrorMsg(err.message || 'Unable to sign in. Please check your credentials.')
+      const msg = err.message || 'Unable to sign in. Please check your credentials.'
+      setErrorMsg(msg)
+      if (msg.toLowerCase().includes('email not confirmed')) {
+        setCanResendConfirm(true)
+      }
+    }
+  }
+
+  const handleResendConfirmation = async () => {
+    const email = signInForm.getValues('email')?.trim()
+    if (!email) {
+      setErrorMsg('Please enter your email address above first so we can resend the link.')
+      return
+    }
+    setResendingEmail(true)
+    try {
+      await resendConfirmation(email)
+      setErrorMsg('')
+      setCanResendConfirm(false)
+      setSuccessMsg(`A new confirmation link was sent to ${email}. Please check your inbox.`)
+    } catch (err) {
+      setErrorMsg(err.message || 'Unable to resend confirmation email.')
+    } finally {
+      setResendingEmail(false)
     }
   }
 
@@ -435,13 +484,30 @@ export function LoginPage() {
               <FeedbackBanner
                 type="error"
                 message={errorMsg || authError}
-                onDismiss={errorMsg ? () => setErrorMsg('') : undefined}
+                onDismiss={
+                  errorMsg
+                    ? () => {
+                        setErrorMsg('')
+                        setCanResendConfirm(false)
+                      }
+                    : undefined
+                }
               />
+              {canResendConfirm && (
+                <button
+                  type="button"
+                  onClick={handleResendConfirmation}
+                  disabled={resendingEmail}
+                  className="text-xs font-semibold text-[#D97706] underline hover:text-[#172B4D] disabled:opacity-60"
+                >
+                  {resendingEmail ? 'Sending new confirmation link...' : 'Resend confirmation email'}
+                </button>
+              )}
               {isAuthenticated && !profile && (
                 <button
                   type="button"
                   onClick={() => signOut()}
-                  className="text-xs font-semibold text-[#172B4D] underline hover:text-[#D97706]"
+                  className="block text-xs font-semibold text-[#172B4D] underline hover:text-[#D97706]"
                 >
                   Sign out of current session
                 </button>

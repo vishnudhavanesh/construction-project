@@ -14,7 +14,11 @@ import {
   Trash2,
   Users,
 } from 'lucide-react'
-import { createEphemeralAuthClient, supabase } from '../../lib/supabase'
+import {
+  createEphemeralAuthClient,
+  getAuthRedirectUrl,
+  supabase,
+} from '../../lib/supabase'
 import { ConfirmDialog } from '../../components/ui/ConfirmDialog'
 import {
   EmptyState,
@@ -161,6 +165,7 @@ export function ClientsPage() {
             email: values.email.trim().toLowerCase(),
             password: values.initialPassword,
             options: {
+              emailRedirectTo: getAuthRedirectUrl('/auth/callback'),
               data: {
                 full_name: values.full_name.trim(),
                 phone: values.phone?.trim() || '',
