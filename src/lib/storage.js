@@ -43,6 +43,43 @@ export async function uploadConstructionPhoto({ propertyId, file }) {
   return storagePath
 }
 
+/**
+ * Uploads a private client feedback attachment under `<propertyId>/feedback/<timestamp>-<filename>`.
+ */
+export async function uploadFeedbackAttachment({ propertyId, file }) {
+  if (!supabase) throw new Error('Supabase is not configured.')
+
+  const validationError = validatePhotoFile(file)
+  if (validationError) {
+    throw new Error(validationError)
+  }
+
+  const safeName = sanitizeFilename(file.name)
+  const storagePath = `${propertyId}/feedback/${Date.now()}-${safeName}`
+
+  const { error } = await supabase.storage
+    .from(STORAGE_BUCKET)
+    .upload(storagePath, file, {
+      cacheControl: '3600',
+      upsert: false,
+    })
+
+  if (error) {
+    throw error
+  }
+
+  return storagePath
+}
+
+export async function getSignedPhotoUrl(storagePath, expiresInSeconds = 3600) {
+  if (!supabase || !storagePath) return null
+  const { data, error } = await supabase.storage
+    .from(STORAGE_BUCKET)
+    .createSignedUrl(storagePath, expiresInSeconds)
+  if (error) return null
+  return data?.signedUrl || null
+}
+
 export async function deleteConstructionPhotoFile(storagePath) {
   if (!supabase || !storagePath) return
   const { error } = await supabase.storage

@@ -12,6 +12,9 @@ import {
   Trash2,
   UserPlus,
 } from 'lucide-react'
+import { useAuth } from '../../context/AuthContext'
+import { useToast } from '../../context/ToastContext'
+import { createClientNotification } from '../../lib/notifications'
 import { supabase } from '../../lib/supabase'
 import {
   CONSTRUCTION_STAGES,
@@ -57,6 +60,8 @@ const propertySchema = z.object({
 })
 
 export function PropertiesPage() {
+  const { user } = useAuth()
+  const { showToast } = useToast()
   const [properties, setProperties] = useState([])
   const [clients, setClients] = useState([])
   const [loading, setLoading] = useState(true)
@@ -234,11 +239,39 @@ export function PropertiesPage() {
           .update(payload)
           .eq('id', editingProperty.id)
         if (error) throw error
+
+        const progressChanged =
+          editingProperty.current_stage !== payload.current_stage ||
+          Number(editingProperty.overall_progress) !== Number(payload.overall_progress) ||
+          editingProperty.status !== payload.status
+
+        if (progressChanged && payload.client_id) {
+          const isCompleted =
+            payload.current_stage === 'Completed' || payload.status === 'completed'
+          try {
+            await createClientNotification({
+              clientId: payload.client_id,
+              propertyId: editingProperty.id,
+              type: isCompleted ? 'stage_completed' : 'progress',
+              title: isCompleted
+                ? `Stage Completed: ${payload.title}`
+                : `Progress Updated: ${payload.title}`,
+              message: `Stage is now "${payload.current_stage}" (${payload.overall_progress}% complete).`,
+              linkPath: '/client/house',
+              createdBy: user?.id || null,
+            })
+          } catch {
+            // Non-fatal notification failure
+          }
+        }
+
         setFeedback({ type: 'success', message: 'Property updated successfully.' })
+        showToast({ type: 'success', message: 'Property updated successfully.' })
       } else {
         const { error } = await supabase.from('properties').insert(payload)
         if (error) throw error
         setFeedback({ type: 'success', message: 'Property created successfully.' })
+        showToast({ type: 'success', message: 'Property created successfully.' })
       }
       setModalOpen(false)
       await loadData()

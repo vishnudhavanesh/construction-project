@@ -67,7 +67,36 @@ export const STATUS_BADGE_MAP = {
     label: 'Inactive',
     className: 'bg-slate-100 text-slate-600 border-slate-200',
   },
+  Pending: {
+    label: 'Pending',
+    className: 'bg-amber-50 text-amber-800 border-amber-200',
+  },
+  'In Review': {
+    label: 'In Review',
+    className: 'bg-blue-50 text-blue-700 border-blue-200',
+  },
+  Responded: {
+    label: 'Responded',
+    className: 'bg-indigo-50 text-indigo-700 border-indigo-200',
+  },
+  Resolved: {
+    label: 'Resolved',
+    className: 'bg-emerald-50 text-emerald-700 border-emerald-200',
+  },
 }
+
+export const NOTIFICATION_TYPES = [
+  { value: 'activity', label: 'New Construction Activity' },
+  { value: 'progress', label: 'Progress Updated' },
+  { value: 'photo', label: 'New Photos Uploaded' },
+  { value: 'stage_completed', label: 'Stage Completed' },
+  { value: 'announcement', label: 'Important Announcement' },
+  { value: 'feedback_reply', label: 'Feedback Reply' },
+]
+
+export const FEEDBACK_CATEGORIES = ['Feedback', 'Question', 'Suggestion', 'Complaint']
+
+export const FEEDBACK_STATUSES = ['Pending', 'In Review', 'Responded', 'Resolved']
 
 export function toLocalDateISO(date = new Date()) {
   const year = date.getFullYear()

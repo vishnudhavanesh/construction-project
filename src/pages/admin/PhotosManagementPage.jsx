@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Calendar, Camera, ImagePlus, Trash2, UploadCloud } from 'lucide-react'
 import { useAuth } from '../../context/AuthContext'
+import { useToast } from '../../context/ToastContext'
+import { createClientNotification } from '../../lib/notifications'
 import { supabase } from '../../lib/supabase'
 import { CONSTRUCTION_STAGES, formatDate } from '../../lib/constants'
 import {
@@ -21,6 +23,7 @@ import { PhotoLightbox } from '../../components/ui/PhotoLightbox'
 
 export function PhotosManagementPage() {
   const { user } = useAuth()
+  const { showToast } = useToast()
   const [properties, setProperties] = useState([])
   const [updates, setUpdates] = useState([])
   const [photos, setPhotos] = useState([])
@@ -156,14 +159,32 @@ export function PhotosManagementPage() {
       const { error } = await supabase.from('progress_photos').insert(rowsToInsert)
       if (error) throw error
 
+      try {
+        await createClientNotification({
+          propertyId: uploadPropertyId,
+          updateId: uploadUpdateId || null,
+          type: 'photo',
+          title: `${rowsToInsert.length} New Construction Photo${rowsToInsert.length > 1 ? 's' : ''} Uploaded`,
+          message: `${uploadStage}: ${uploadCaption.trim() || 'New site inspection photos are ready to view.'}`,
+          linkPath: '/client/photos',
+          createdBy: user?.id || null,
+        })
+      } catch {
+        // Ignore non-fatal notification insert issues
+      }
+
+      const msg = `${rowsToInsert.length} photo${rowsToInsert.length > 1 ? 's' : ''} uploaded securely.`
       setFeedback({
         type: 'success',
-        message: `${rowsToInsert.length} photo${rowsToInsert.length > 1 ? 's' : ''} uploaded securely.`,
+        message: msg,
       })
+      showToast({ type: 'success', message: msg })
       setUploadModalOpen(false)
       await loadData()
     } catch (err) {
-      setFeedback({ type: 'error', message: err.message || 'Photo upload failed.' })
+      const msg = err.message || 'Photo upload failed.'
+      setFeedback({ type: 'error', message: msg })
+      showToast({ type: 'error', message: msg })
     } finally {
       setUploading(false)
     }

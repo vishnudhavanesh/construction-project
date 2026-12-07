@@ -11,6 +11,8 @@ import {
   X,
 } from 'lucide-react'
 import { useAuth } from '../../context/AuthContext'
+import { useToast } from '../../context/ToastContext'
+import { createClientNotification } from '../../lib/notifications'
 import { supabase } from '../../lib/supabase'
 import {
   CONSTRUCTION_STAGES,
@@ -56,6 +58,7 @@ const activitySchema = z.object({
 
 export function ProgressManagementPage() {
   const { user } = useAuth()
+  const { showToast } = useToast()
   const [properties, setProperties] = useState([])
   const [selectedPropertyId, setSelectedPropertyId] = useState('')
   const [updates, setUpdates] = useState([])
@@ -334,22 +337,52 @@ export function ProgressManagementPage() {
         if (propErr) throw propErr
       }
 
+      // Notify assigned client ONLY when a new activity is created (avoid duplicates on edit)
+      if (!editingUpdate && savedUpdate?.id) {
+        const isStageDone =
+          resolvedStage === 'Completed' || Number(values.progress_percentage) >= 100
+        const photoNote =
+          selectedFiles.length > 0
+            ? ` (${selectedFiles.length} site photo${selectedFiles.length > 1 ? 's' : ''} attached)`
+            : ''
+        try {
+          await createClientNotification({
+            propertyId: values.property_id,
+            updateId: savedUpdate.id,
+            type: isStageDone ? 'stage_completed' : 'activity',
+            title: isStageDone
+              ? `Stage Completed: ${resolvedStage}`
+              : `New Site Activity: ${values.title.trim()}`,
+            message: `${resolvedStage} — ${values.title.trim()}${photoNote}`,
+            linkPath: '/client/timeline',
+            dedupKey: `activity:${savedUpdate.id}`,
+            createdBy: user?.id || null,
+          })
+        } catch {
+          // Notification failure should not block saving the activity
+        }
+      }
+
       const photoSummary =
         selectedFiles.length > 0
           ? ` with ${selectedFiles.length} photo${selectedFiles.length > 1 ? 's' : ''}`
           : ''
 
+      const successText = editingUpdate
+        ? `Construction activity updated${photoSummary}.`
+        : `Daily construction activity saved${photoSummary}.`
       setFeedback({
         type: 'success',
-        message: editingUpdate
-          ? `Construction activity updated${photoSummary}.`
-          : `Daily construction activity saved${photoSummary}.`,
+        message: successText,
       })
+      showToast({ type: 'success', message: successText })
       setModalOpen(false)
       setSelectedFiles([])
       await loadData()
     } catch (err) {
-      setFeedback({ type: 'error', message: err.message || 'Failed to save activity.' })
+      const msg = err.message || 'Failed to save activity.'
+      setFeedback({ type: 'error', message: msg })
+      showToast({ type: 'error', message: msg })
     }
   }
 

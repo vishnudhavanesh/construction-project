@@ -1,16 +1,20 @@
-import { useMemo, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { useEffect, useMemo, useState } from 'react'
+import { Link, useNavigate } from 'react-router-dom'
 import {
   ArrowRight,
+  Bell,
   Calendar,
   CalendarDays,
   Camera,
   ClipboardList,
   Home,
   MapPin,
+  MessageSquare,
 } from 'lucide-react'
 import { useAuth } from '../../context/AuthContext'
+import { useClientNotifications } from '../../hooks/useClientNotifications'
 import { useClientPortalData } from '../../hooks/useClientPortalData'
+import { supabase } from '../../lib/supabase'
 import { formatDate } from '../../lib/constants'
 import { ActivityCard } from '../../components/ui/ActivityCard'
 import {
@@ -29,10 +33,12 @@ import { StageStepper } from '../../components/ui/StageStepper'
 import { StatusBadge } from '../../components/ui/StatusBadge'
 
 export function ClientDashboard() {
+  const navigate = useNavigate()
   const { profile } = useAuth()
   const [datePreset, setDatePreset] = useState('last7')
   const [customStart, setCustomStart] = useState('')
   const [customEnd, setCustomEnd] = useState('')
+  const [recentFeedback, setRecentFeedback] = useState([])
 
   const { startDate, endDate } = useMemo(
     () => resolveDateFilterRange(datePreset, customStart, customEnd),
@@ -51,8 +57,32 @@ export function ClientDashboard() {
     photos,
   } = useClientPortalData({ startDate, endDate })
 
+  const { notifications, unreadCount, markAsRead } = useClientNotifications()
+
   const [lightboxPhotos, setLightboxPhotos] = useState([])
   const [lightboxIndex, setLightboxIndex] = useState(null)
+
+  useEffect(() => {
+    if (!activePropertyId || !supabase) {
+      setRecentFeedback([])
+      return undefined
+    }
+    let isMounted = true
+    const loadFeedbackPreview = async () => {
+      const { data } = await supabase
+        .from('feedback')
+        .select('id, subject, category, status, created_at')
+        .eq('property_id', activePropertyId)
+        .order('created_at', { ascending: false })
+        .limit(3)
+
+      if (isMounted) setRecentFeedback(data || [])
+    }
+    loadFeedbackPreview()
+    return () => {
+      isMounted = false
+    }
+  }, [activePropertyId])
 
   const photosByUpdateId = useMemo(() => {
     const map = new Map()
@@ -71,7 +101,7 @@ export function ClientDashboard() {
     <div className="space-y-6">
       <PageHeader
         title={`Welcome, ${profile?.full_name || 'Homeowner'}`}
-        subtitle="Track your home construction milestones, last 7 days work updates, and verified site photos."
+        subtitle="Track your home construction milestones, last 7 days work updates, notifications, and feedback."
         action={
           properties.length > 1 && (
             <select
@@ -160,7 +190,7 @@ export function ClientDashboard() {
             </div>
           </section>
 
-          {/* Last 7 Days Work Updates + Recent Site Photos Grid */}
+          {/* Last 7 Days Work Updates + Right Sidebar Widgets */}
           <div className="grid gap-6 lg:grid-cols-12">
             {/* Last 7 Days Work Updates */}
             <section className="solutionx-card lg:col-span-8 p-6 space-y-5">
@@ -237,64 +267,180 @@ export function ClientDashboard() {
               )}
             </section>
 
-            {/* Recent Site Photos */}
-            <section className="solutionx-card lg:col-span-4 p-6 h-fit">
-              <div className="mb-5 flex items-center justify-between">
-                <div>
-                  <h3 className="text-base font-bold text-[#172B4D]">Recent Site Photos</h3>
-                  <p className="text-xs text-slate-500">Visual verification from the site</p>
+            {/* Right Column: Recent Notifications, Photos, & Feedback */}
+            <div className="space-y-6 lg:col-span-4">
+              {/* Recent Notifications */}
+              <section className="solutionx-card p-5">
+                <div className="mb-4 flex items-center justify-between">
+                  <div className="flex items-center gap-2">
+                    <Bell className="h-4 w-4 text-[#F59E0B]" />
+                    <h3 className="text-sm font-bold text-[#172B4D]">
+                      Recent Notifications
+                    </h3>
+                    {unreadCount > 0 && (
+                      <span className="rounded-full bg-[#F59E0B] px-2 py-0.5 text-[10px] font-bold text-[#172B4D]">
+                        {unreadCount} new
+                      </span>
+                    )}
+                  </div>
+                  <Link
+                    to="/client/notifications"
+                    className="text-xs font-semibold text-[#172B4D] hover:text-[#D97706]"
+                  >
+                    View all
+                  </Link>
                 </div>
-                <Link
-                  to="/client/photos"
-                  className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-3 py-1.5 text-xs font-semibold text-[#172B4D] transition hover:bg-slate-200"
-                >
-                  All Photos <ArrowRight className="h-3.5 w-3.5" />
-                </Link>
-              </div>
 
-              {photos.length === 0 ? (
-                <EmptyState
-                  icon={Camera}
-                  title="No photos uploaded yet"
-                  description="Progress photos will appear here once uploaded by the Sugam team."
-                />
-              ) : (
-                <div className="grid grid-cols-2 gap-3">
-                  {photos.slice(0, 4).map((photo, index) => (
-                    <button
-                      key={photo.id}
-                      type="button"
-                      onClick={() => {
-                        setLightboxPhotos(photos)
-                        setLightboxIndex(index)
-                      }}
-                      className="group relative aspect-square overflow-hidden rounded-2xl bg-slate-100 text-left shadow-2xs"
-                    >
-                      {photo.signedUrl ? (
-                        <img
-                          src={photo.signedUrl}
-                          alt={photo.caption || 'Site photo'}
-                          className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
-                        />
-                      ) : (
-                        <div className="flex h-full items-center justify-center text-xs text-slate-400">
-                          Unavailable
+                {notifications.length === 0 ? (
+                  <p className="rounded-2xl bg-[#F5F7FA] p-4 text-xs text-slate-500">
+                    No notifications yet.
+                  </p>
+                ) : (
+                  <div className="space-y-2.5">
+                    {notifications.slice(0, 3).map((notif) => (
+                      <button
+                        key={notif.id}
+                        type="button"
+                        onClick={async () => {
+                          if (!notif.is_read) {
+                            try {
+                              await markAsRead(notif.id)
+                            } catch {
+                              // Ignore transient read error
+                            }
+                          }
+                          navigate(notif.link_path || '/client')
+                        }}
+                        className={`w-full rounded-2xl border p-3 text-left transition hover:border-[#F59E0B]/60 ${
+                          !notif.is_read
+                            ? 'border-amber-200 bg-amber-50/50'
+                            : 'border-slate-100 bg-[#F5F7FA]/60'
+                        }`}
+                      >
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="truncate text-xs font-bold text-[#172B4D]">
+                            {notif.title}
+                          </span>
+                          {!notif.is_read && (
+                            <span className="h-2 w-2 shrink-0 rounded-full bg-[#F59E0B]" />
+                          )}
                         </div>
-                      )}
-                      <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-slate-950/85 to-transparent p-3 text-white">
-                        <p className="truncate text-xs font-medium">
-                          {photo.caption || photo.stage_name}
+                        <p className="mt-1 line-clamp-2 text-[11px] text-slate-600">
+                          {notif.message}
                         </p>
-                        <p className="mt-0.5 flex items-center gap-1 text-[10px] text-slate-300">
-                          <Calendar className="h-2.5 w-2.5" />
-                          {formatDate(photo.taken_at || photo.created_at)}
+                        <p className="mt-1 text-[10px] text-slate-400">
+                          {formatDate(notif.created_at)}
                         </p>
-                      </div>
-                    </button>
-                  ))}
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </section>
+
+              {/* Recent Site Photos */}
+              <section className="solutionx-card p-5">
+                <div className="mb-4 flex items-center justify-between">
+                  <div>
+                    <h3 className="text-sm font-bold text-[#172B4D]">Recent Site Photos</h3>
+                    <p className="text-[11px] text-slate-500">Visual verification from site</p>
+                  </div>
+                  <Link
+                    to="/client/photos"
+                    className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-[#172B4D] transition hover:bg-slate-200"
+                  >
+                    All <ArrowRight className="h-3 w-3" />
+                  </Link>
                 </div>
-              )}
-            </section>
+
+                {photos.length === 0 ? (
+                  <EmptyState
+                    icon={Camera}
+                    title="No photos uploaded yet"
+                    description="Progress photos will appear here once uploaded."
+                  />
+                ) : (
+                  <div className="grid grid-cols-2 gap-2.5">
+                    {photos.slice(0, 4).map((photo, index) => (
+                      <button
+                        key={photo.id}
+                        type="button"
+                        onClick={() => {
+                          setLightboxPhotos(photos)
+                          setLightboxIndex(index)
+                        }}
+                        className="group relative aspect-square overflow-hidden rounded-2xl bg-slate-100 text-left shadow-2xs"
+                      >
+                        {photo.signedUrl ? (
+                          <img
+                            src={photo.signedUrl}
+                            alt={photo.caption || 'Site photo'}
+                            className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
+                          />
+                        ) : (
+                          <div className="flex h-full items-center justify-center text-xs text-slate-400">
+                            Unavailable
+                          </div>
+                        )}
+                        <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-slate-950/85 to-transparent p-2.5 text-white">
+                          <p className="truncate text-[11px] font-medium">
+                            {photo.caption || photo.stage_name}
+                          </p>
+                          <p className="mt-0.5 flex items-center gap-1 text-[10px] text-slate-300">
+                            <Calendar className="h-2.5 w-2.5" />
+                            {formatDate(photo.taken_at || photo.created_at)}
+                          </p>
+                        </div>
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </section>
+
+              {/* Feedback & Support Widget */}
+              <section className="solutionx-card p-5">
+                <div className="mb-3 flex items-center justify-between">
+                  <div className="flex items-center gap-2">
+                    <MessageSquare className="h-4 w-4 text-[#F59E0B]" />
+                    <h3 className="text-sm font-bold text-[#172B4D]">Feedback &amp; Support</h3>
+                  </div>
+                  <Link
+                    to="/client/feedback"
+                    className="text-xs font-semibold text-[#172B4D] hover:text-[#D97706]"
+                  >
+                    Open
+                  </Link>
+                </div>
+
+                {recentFeedback.length === 0 ? (
+                  <p className="text-xs leading-relaxed text-slate-500">
+                    Have a question or suggestion about your build? Send feedback directly to our
+                    team.
+                  </p>
+                ) : (
+                  <div className="space-y-2">
+                    {recentFeedback.map((fb) => (
+                      <Link
+                        key={fb.id}
+                        to="/client/feedback"
+                        className="flex items-center justify-between gap-2 rounded-xl bg-[#F5F7FA] px-3 py-2 text-xs transition hover:bg-slate-100"
+                      >
+                        <span className="truncate font-semibold text-[#172B4D]">
+                          {fb.subject}
+                        </span>
+                        <StatusBadge status={fb.status} />
+                      </Link>
+                    ))}
+                  </div>
+                )}
+
+                <Link
+                  to="/client/feedback"
+                  className="mt-4 flex w-full items-center justify-center gap-2 rounded-full bg-[#172B4D] px-4 py-2 text-xs font-semibold text-white transition hover:bg-[#0B1324]"
+                >
+                  Submit Feedback or Question
+                </Link>
+              </section>
+            </div>
           </div>
         </>
       )}

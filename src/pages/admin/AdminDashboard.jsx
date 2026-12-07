@@ -197,10 +197,16 @@ export function AdminDashboard() {
               Post Milestone Update
             </Link>
             <Link
-              to="/admin/photos"
+              to="/admin/reports"
               className="rounded-full border border-white/20 bg-white/10 px-5 py-2.5 text-sm font-semibold text-white backdrop-blur-xs transition hover:bg-white/20"
             >
-              Upload Site Photos
+              Generate PDF Report
+            </Link>
+            <Link
+              to="/admin/feedback"
+              className="rounded-full border border-white/20 bg-white/10 px-5 py-2.5 text-sm font-semibold text-white backdrop-blur-xs transition hover:bg-white/20"
+            >
+              Review Feedback
             </Link>
           </div>
         </div>
